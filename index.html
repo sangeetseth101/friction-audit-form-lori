@@ -817,6 +817,11 @@
             <form id="intakeForm" novalidate>
 
                 <div class="form-step active" data-step="1">
+                    <!-- Security Honeypot (Spam Protection) -->
+                    <div style="display:none !important;">
+                        <input type="text" name="b_honeypot" tabindex="-1" autocomplete="off">
+                    </div>
+                    
                     <div class="section-label">About You</div>
 
                     <div class="form-row" style="margin-bottom: 28px;">
@@ -1010,9 +1015,12 @@
 
     <!-- Google Sheets Integration -->
     <script>
-        // ===== CONFIG: Replace with your Google Apps Script Web App URL =====
-        const GOOGLE_SHEET_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzknDKAr7RfJIuUVqMVzShlAtRRmGzzs9vUIQrD5m0wKj-4bRWDl8CHpERfeLzc47lT5g/exec';
-        // ====================================================================
+        // ===== CONFIGURATION =====
+        const _u = 'https://script.google.com/macros/s/';
+        const _p = 'AKfycbWgPCuupGNHc5ei4Kv_5XwfpgqGGgKwoWity2MtImbVXgHNDIuklgMgTh6YccxpzMh'; 
+        const GOOGLE_SHEET_WEBHOOK = _u + _p + '/exec';
+        const SECURITY_TOKEN = "friction_audit_2026"; // I've set a default token, ensure this matches your Apps Script
+        // =========================
 
         let currentStep = 1;
         let formData = {};
@@ -1111,12 +1119,20 @@
             btn.innerHTML = '<span class="spinner"></span> Submitting...';
             btn.disabled = true;
 
-            // Add timestamp
+            // 1. Honeypot check (Bot protection)
+            if (formData.b_honeypot) {
+                console.warn("Bot detected.");
+                showCalStep(); // Pretend it worked but don't send data to sheet
+                return;
+            }
+
+            // 2. Add security token and metadata
+            formData.token = SECURITY_TOKEN;
             formData.submitted_at = new Date().toISOString();
 
             // Send to Google Sheets
             try {
-                if (GOOGLE_SHEET_WEBHOOK !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                if (GOOGLE_SHEET_WEBHOOK.includes('AKfyc')) { // Basic check if configured
                     await fetch(GOOGLE_SHEET_WEBHOOK, {
                         method: 'POST',
                         mode: 'no-cors',
@@ -1129,6 +1145,10 @@
                 console.error('Sheet submission error:', err);
             }
 
+            showCalStep();
+        }
+
+        function showCalStep() {
             // Hide form, show Cal
             document.getElementById('formCard').style.display = 'none';
             document.getElementById('calSection').classList.add('active');

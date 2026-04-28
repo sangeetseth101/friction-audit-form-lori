@@ -95,9 +95,10 @@ Get enough context about Nicole before the friction audit call so Sangeet can sk
 - Matches the main Friction-Free OS landing page exactly
 
 **Form submission:**
-- On "Submit & Pick a Time" click → validates all required fields → saves form data → POSTs to Google Sheets via Google Apps Script web app URL → hides form → shows Cal.com step
-- Google Sheets webhook URL placeholder: `YOUR_GOOGLE_APPS_SCRIPT_URL_HERE`
-- Sheet headers: `name, email, phone, website, linkedin, referral, business, years, team, time_drains, magic_wand, ai_experience, submitted_at`
+- On "Submit & Pick a Time" click → validates all required fields → saves form data → verifies security token and honeypot → POSTs to Google Sheets via Google Apps Script web app URL → hides form → shows Cal.com step
+- Webhook URL: `https://script.google.com/macros/s/AKfycbWgPCuupGNHc5ei4Kv_5XwfpgqGGgKwoWity2MtImbVXgHNDIuklgMgTh6YccxpzMh/exec`
+- Security: Honeypot field + `friction_audit_2026` token verification.
+- Sheet headers: `name, email, phone, website, linkedin, business, years, team, time_drains, magic_wand, ai_experience, submitted_at`
 
 **Cal.com embed:**
 - Loads on page load (not lazily) so the calendar is pre-rendered by the time the user reaches step 3
