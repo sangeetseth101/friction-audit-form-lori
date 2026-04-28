@@ -1015,13 +1015,6 @@
 
     <!-- Google Sheets Integration -->
     <script>
-        // ===== CONFIGURATION =====
-        const _u = 'https://script.google.com/macros/s/';
-        const _p = 'AKfycbzWgPCuupGNHc5ei4Kv_5XwfpgqGGgKwoWity2MtImbVXgHNDIuklgMgTh6YccxpzMh';
-        const GOOGLE_SHEET_WEBHOOK = _u + _p + '/exec';
-        const SECURITY_TOKEN = "friction_audit_2026"; // I've set a default token, ensure this matches your Apps Script
-        // =========================
-
         let currentStep = 1;
         let formData = {};
 
@@ -1115,34 +1108,17 @@
             saveStepData(2);
 
             const btn = document.getElementById('submitAndBook');
-            const origText = btn.innerHTML;
             btn.innerHTML = '<span class="spinner"></span> Submitting...';
             btn.disabled = true;
 
-            // 1. Honeypot check (Bot protection)
-            if (formData.b_honeypot) {
-                console.warn("Bot detected.");
-                showCalStep(); // Pretend it worked but don't send data to sheet
-                return;
-            }
-
-            // 2. Add security token and metadata
-            formData.token = SECURITY_TOKEN;
-            formData.submitted_at = new Date().toISOString();
-
-            // Send to Google Sheets
             try {
-                if (GOOGLE_SHEET_WEBHOOK.includes('AKfyc')) { // Basic check if configured
-                    await fetch(GOOGLE_SHEET_WEBHOOK, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain' },
-                        body: JSON.stringify(formData)
-                    });
-                }
-                console.log('Form data submitted:', formData);
-            } catch (err) {
-                console.error('Sheet submission error:', err);
+                await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData),
+                });
+            } catch {
+                console.error('Submission failed');
             }
 
             showCalStep();
