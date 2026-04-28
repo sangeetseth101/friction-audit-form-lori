@@ -1,14 +1,22 @@
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
+  // Vercel plain functions don't auto-parse the body — read the stream manually
+  const raw = await new Promise((resolve, reject) => {
+    let buf = '';
+    req.on('data', chunk => { buf += chunk; });
+    req.on('end', () => resolve(buf));
+    req.on('error', reject);
+  });
+
   let payload;
   try {
-    payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    payload = JSON.parse(raw);
   } catch {
     return res.status(400).json({ error: 'Invalid request' });
   }
 
-  // Server-side honeypot check (#7)
+  // Server-side honeypot check
   if (payload.b_honeypot) {
     return res.status(200).json({ status: 'ok' });
   }
@@ -20,7 +28,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Server misconfigured' });
   }
 
-  // Formula injection sanitization (#4)
+  // Formula injection sanitization
   const dangerous = /^[=+\-@\t\r]/;
   const clean = {};
   for (const [key, val] of Object.entries(payload)) {
